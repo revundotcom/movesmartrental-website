@@ -91,6 +91,16 @@ export interface Property {
   describes?: string
   show_unit_id?: number | null
 
+  /*
+   * What the office calls this layout: "1 Bedroom plus Den", "2 Bedroom".
+   *
+   * Beds and baths cannot say it — a one-bedroom and a one-bedroom-with-den are
+   * both 1 bed 1 bath, and a building lets them at two different rents — so a
+   * page that offers its listings by what they are has this to group on. Absent
+   * on an older portal, where no card carried it.
+   */
+  suite_type?: string | null
+
   /* Where the listing's own page is: the portal's, not this site's. */
   url?: string
 

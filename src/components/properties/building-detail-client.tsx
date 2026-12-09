@@ -14,9 +14,23 @@ interface BuildingDetailProps {
   details?: { label: string; value: string | number }[]
   /** Building amenities from the portal. */
   amenities?: string[]
+  /**
+   * Whether to draw the name-and-address header.
+   *
+   * On by default, which is every page that had this before. A page that has
+   * already named the building at the top of itself turns it off, so the name
+   * is not said twice and there is only ever one h1 on the page.
+   */
+  showHeader?: boolean
 }
 
-export function BuildingDetailClient({ building, units, details = [], amenities = [] }: BuildingDetailProps) {
+export function BuildingDetailClient({
+  building,
+  units,
+  details = [],
+  amenities = [],
+  showHeader = true,
+}: BuildingDetailProps) {
   const address = `${building.street_number || ''} ${building.street_name || ''}, ${building.city || ''}, ${building.province || ''} ${building.postal_code || ''}`.trim()
 
   const [activeTab, setActiveTab] = React.useState<string>('all')
@@ -60,6 +74,7 @@ export function BuildingDetailClient({ building, units, details = [], amenities 
   return (
     <div className="space-y-10">
       {/* Building Header */}
+      {showHeader && (
       <section aria-label="Building summary" className="rounded-2xl border border-slate-200 bg-slate-50 px-6 py-8">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center justify-center rounded-full bg-emerald-100 p-2 text-emerald-700">
@@ -81,6 +96,7 @@ export function BuildingDetailClient({ building, units, details = [], amenities 
           </div>
         </div>
       </section>
+      )}
 
       {/* Building features & amenities (shown only when the portal has some) */}
       {(details.length > 0 || amenities.length > 0) && (
