@@ -421,7 +421,7 @@ export async function getOldCarriageProperties(
   })
 }
 
-/** 200 Old Carriage Drive as a building: photos, location, details, amenities. */
+/** A building as a page shows it: photos, location, details, amenities. */
 export interface BuildingProfile {
   street_number?: string | null
   street_name?: string | null
@@ -437,22 +437,24 @@ export interface BuildingProfile {
 }
 
 /**
- * The building profile for 200 Old Carriage Drive (portal: both towers' records
- * at that address, shown as one). Returns null when the portal does not answer:
- * the page still has its units and falls back to the single cover photo.
+ * One of the portal's building endpoints, in the shape a page wants it.
+ *
+ * Returns null when the portal does not answer, rather than throwing: a page
+ * has its listings either way, and a building without its photographs is worth
+ * more than no page at all.
  */
-export async function getOldCarriageBuildingProfile(
-  options: { revalidate?: number } = {},
+async function fetchBuildingProfile(
+  endpoint: string,
+  revalidate: number,
 ): Promise<BuildingProfile | null> {
-  const { revalidate = 1800 } = options
   try {
-    const res = await fetch(`${PORTAL_BASE_URL}/api/building-old-carriage`, {
+    const res = await fetch(`${PORTAL_BASE_URL}${endpoint}`, {
       method: 'GET',
       headers: JSON_HEADERS,
       next: { revalidate },
     })
     if (!res.ok) {
-      console.warn(`[portal-api] getOldCarriageBuildingProfile failed: ${res.status}`)
+      console.warn(`[portal-api] ${endpoint} failed: ${res.status}`)
       return null
     }
     const json = await res.json()
@@ -465,9 +467,68 @@ export async function getOldCarriageBuildingProfile(
       amenities: Array.isArray(b.amenities) ? b.amenities : [],
     }
   } catch (err) {
-    console.warn('[portal-api] getOldCarriageBuildingProfile threw:', err)
+    console.warn(`[portal-api] ${endpoint} threw:`, err)
     return null
   }
+}
+
+/**
+ * The building profile for 200 Old Carriage Drive (portal: both towers' records
+ * at that address, shown as one). Returns null when the portal does not answer:
+ * the page still has its units and falls back to the single cover photo.
+ */
+export async function getOldCarriageBuildingProfile(
+  options: { revalidate?: number } = {},
+): Promise<BuildingProfile | null> {
+  return fetchBuildingProfile('/api/building-old-carriage', options.revalidate ?? 1800)
+}
+
+/**
+ * The building profile for The Millbrook, 50 Otterbein Road, Kitchener.
+ *
+ * The portal finds it by its address rather than by an id, because the id is
+ * not the same in two copies of that database and the building's name has
+ * already been changed once.
+ */
+export async function getMillbrookBuildingProfile(
+  options: { revalidate?: number } = {},
+): Promise<BuildingProfile | null> {
+  return fetchBuildingProfile('/api/building-millbrook', options.revalidate ?? 1800)
+}
+
+/**
+ * Every listing at The Millbrook, cheapest first.
+ *
+ * Asked for the way 200 Old Carriage's are — with the listing search, since the
+ * portal has no endpoint that returns a building's listings — and filtered
+ * afterwards, because a search for a street name will one day match a street
+ * somewhere else. "Otterbein" is in every one of these listings' slugs and in
+ * the address line under them.
+ *
+ * Throws when the portal fails, so a failed request is never shown as an empty
+ * building.
+ */
+export async function getMillbrookListings(
+  options: { revalidate?: number } = {},
+): Promise<Property[]> {
+  const { revalidate = 300 } = options
+  const properties = await getAllProperties({
+    revalidate,
+    search: 'otterbein',
+    strict: true,
+  })
+
+  return properties
+    .filter((p) => {
+      const where = `${p.slug || ''} ${p.unit_address || ''} ${p.unit_name || ''}`.toLowerCase()
+      return where.includes('otterbein') || where.includes('millbrook')
+    })
+    .sort((a, b) => {
+      const priceA = parseFloat(String(a.website_price || '0')) || 0
+      const priceB = parseFloat(String(b.website_price || '0')) || 0
+      if (priceA !== priceB) return priceA - priceB
+      return (a.unit_name || '').localeCompare(b.unit_name || '')
+    })
 }
 
 /**

@@ -14,9 +14,29 @@ interface BuildingDetailProps {
   details?: { label: string; value: string | number }[]
   /** Building amenities from the portal. */
   amenities?: string[]
+  /**
+   * Whether to draw the name-and-address header.
+   *
+   * On by default, which is every page that had this before. A page that has
+   * already named the building at the top of itself turns it off, so the name
+   * is not said twice and there is only ever one h1 on the page.
+   */
+  showHeader?: boolean
+  /**
+   * What happens when a suite is pressed, where the page wants to answer that
+   * itself. Left out, a suite opens its own page in a new tab, as it always has.
+   */
+  onUnitSelect?: (unit: Property) => void
 }
 
-export function BuildingDetailClient({ building, units, details = [], amenities = [] }: BuildingDetailProps) {
+export function BuildingDetailClient({
+  building,
+  units,
+  details = [],
+  amenities = [],
+  showHeader = true,
+  onUnitSelect,
+}: BuildingDetailProps) {
   const address = `${building.street_number || ''} ${building.street_name || ''}, ${building.city || ''}, ${building.province || ''} ${building.postal_code || ''}`.trim()
 
   const [activeTab, setActiveTab] = React.useState<string>('all')
@@ -60,6 +80,7 @@ export function BuildingDetailClient({ building, units, details = [], amenities 
   return (
     <div className="space-y-10">
       {/* Building Header */}
+      {showHeader && (
       <section aria-label="Building summary" className="rounded-2xl border border-slate-200 bg-slate-50 px-6 py-8">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center justify-center rounded-full bg-emerald-100 p-2 text-emerald-700">
@@ -81,6 +102,7 @@ export function BuildingDetailClient({ building, units, details = [], amenities 
           </div>
         </div>
       </section>
+      )}
 
       {/* Building features & amenities (shown only when the portal has some) */}
       {(details.length > 0 || amenities.length > 0) && (
@@ -256,14 +278,29 @@ export function BuildingDetailClient({ building, units, details = [], amenities 
                       : null
               const unitSubtitle = (unit.describes as string) || (unit.badge as string) || null
 
+              const cardClass =
+                'group flex flex-col sm:flex-row overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-200'
+
+              /*
+               * A card is a link to the suite's own page, unless the page we are
+               * on would rather keep the visitor: then it is a button, and what
+               * the page does with the choice is the page's business. A landing
+               * page reached from a printed code uses that to bring somebody
+               * back up to its booking form rather than send them away.
+               */
+              const Card = ({ children }: { children: React.ReactNode }) =>
+                onUnitSelect ? (
+                  <button type="button" onClick={() => onUnitSelect(unit)} className={`${cardClass} w-full text-left`}>
+                    {children}
+                  </button>
+                ) : (
+                  <Link href={`/properties/${unit.slug}/`} target="_blank" rel="noopener noreferrer" className={cardClass}>
+                    {children}
+                  </Link>
+                )
+
               return (
-                <Link
-                  key={unit.id}
-                  href={`/properties/${unit.slug}/`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex flex-col sm:flex-row overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-200"
-                >
+                <Card key={unit.id}>
                   {/* Left Side: Image */}
                   <div className="relative w-full sm:w-36 shrink-0 bg-slate-100 aspect-video sm:aspect-auto">
                     {imageUrl ? (
@@ -358,7 +395,7 @@ export function BuildingDetailClient({ building, units, details = [], amenities 
                       </p>
                     )}
                   </div>
-                </Link>
+                </Card>
               )
             })}
           </div>
