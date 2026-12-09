@@ -26,8 +26,7 @@ import {
 } from '@/lib/portal-api'
 import type { Property, PropertyBuilding } from '@/types/property'
 import { PropertyMediaTabs } from '@/components/properties/property-detail-client'
-import { BuildingDetailClient } from '@/components/properties/building-detail-client'
-import { MillbrookTour } from '@/components/properties/millbrook-tour'
+import { MillbrookLanding } from '@/components/properties/millbrook-landing'
 
 const ADDRESS = '50 Otterbein Road, Kitchener, Ontario'
 
@@ -109,20 +108,15 @@ export default async function MillbrookLandingPage() {
           </section>
         )}
 
-        {/* The reason the page exists, so it comes before everything else. */}
-        <section className="mt-8" id="book">
-          <MillbrookTour listings={listings} />
-        </section>
-
-        <section className="mt-12">
-          <BuildingDetailClient
-            building={building}
-            units={listings}
-            details={profile?.details}
-            amenities={profile?.amenities}
-            showHeader={false}
-          />
-        </section>
+        {/* The reason the page exists, so it comes before everything else — and
+            the suites under it, which choose their kind in it rather than
+            opening pages of their own. */}
+        <MillbrookLanding
+          listings={listings}
+          building={building}
+          details={profile?.details}
+          amenities={profile?.amenities}
+        />
       </div>
     </main>
   )

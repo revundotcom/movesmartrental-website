@@ -24,8 +24,8 @@
  * the office within the minute.
  */
 
-import React, { useMemo, useState } from 'react'
-import { CalendarDays, Check, Clock, Loader2, MapPin } from 'lucide-react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { CalendarDays, Check, Clock, Loader2, MapPin, RotateCw } from 'lucide-react'
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 
@@ -55,7 +55,7 @@ const money = (value: number) =>
  * Older portals send no `suite_type`; the bedroom count is then the most honest
  * thing the page can say, and never a den it cannot know about.
  */
-function labelOf(listing: Property): string {
+export function suiteLabelOf(listing: Property): string {
   const named = (listing.suite_type || '').trim()
   if (named) return named
   const beds = Number(listing.number_of_bedrooms) || 0
@@ -66,7 +66,7 @@ function labelOf(listing: Property): string {
 function groupBySuiteType(listings: Property[]): SuiteType[] {
   const groups = new Map<string, Property[]>()
   for (const listing of listings) {
-    const label = labelOf(listing)
+    const label = suiteLabelOf(listing)
     const found = groups.get(label)
     if (found) {
       found.push(listing)
@@ -105,7 +105,18 @@ function today(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
-export function MillbrookTour({ listings }: { listings: Property[] }) {
+export function MillbrookTour({
+  listings,
+  /**
+   * A kind of suite chosen somewhere else on the page — from the list of suites
+   * below it. The form picks it up so that reading about a suite and asking to
+   * see it are the same journey, without the visitor leaving the page.
+   */
+  chosenLabel = null,
+}: {
+  listings: Property[]
+  chosenLabel?: string | null
+}) {
   const suiteTypes = useMemo(() => groupBySuiteType(listings), [listings])
 
   const [suite, setSuite] = useState<SuiteType | null>(null)
@@ -123,17 +134,37 @@ export function MillbrookTour({ listings }: { listings: Property[] }) {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
 
-  const { dynamicDates, isLoading, getSlotsForDate, refreshSlots } = useShowingSlots(
+  const { dynamicDates, isLoading, failed, getSlotsForDate, refreshSlots } = useShowingSlots(
     suite?.slug ?? '',
     Boolean(suite),
   )
 
+  // A suite chosen from the list below: the same as having pressed it up here.
+  useEffect(() => {
+    if (!chosenLabel) return
+    const match = suiteTypes.find((t) => t.label === chosenLabel)
+    if (match && match.label !== suite?.label) {
+      setSuite(match)
+      setDate('')
+      setSlot(null)
+      setAskedTime('')
+      setError('')
+    }
+    // Only when the choice made elsewhere changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosenLabel, suiteTypes])
+
   const slotsToday = date ? getSlotsForDate(date) : []
   /*
-   * The building offers no times at all — nobody's shifts are set for it, or
-   * every hour of the next fortnight is taken. The page does not go blank: it
-   * asks what time would suit and the office rings back, which is the same
-   * fallback the site's tour modal has always had.
+   * No times to offer. Either the building has none — nobody's hours are set
+   * for it, or the fortnight is full — or we could not reach the portal to ask
+   * (`failed`, after it has already been asked twice).
+   *
+   * The page does not go blank for either: it asks what time would suit and the
+   * office rings back, the same fallback the site's tour modal has always had.
+   * The two are told apart only in what is said to the visitor, because "there
+   * is nothing free" and "we could not look just now" are not the same thing,
+   * and the second is worth one more press of a button.
    */
   const noSlotsAtAll = Boolean(suite) && !isLoading && dynamicDates.length === 0
 
@@ -306,6 +337,21 @@ export function MillbrookTour({ listings }: { listings: Property[] }) {
             </div>
           ) : noSlotsAtAll ? (
             <div className="mt-3">
+              {failed && (
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+                  <p className="text-sm text-amber-900">
+                    We could not load our available times just now.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={refreshSlots}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800"
+                  >
+                    <RotateCw className="size-3.5" />
+                    Try again
+                  </button>
+                </div>
+              )}
               <input
                 type="date"
                 value={date}
@@ -314,7 +360,9 @@ export function MillbrookTour({ listings }: { listings: Property[] }) {
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 text-base text-slate-700 outline-none focus:border-[#0B1D3A]"
               />
               <p className="mt-2 text-xs text-slate-500">
-                Pick the day that suits you and we will confirm the time by phone.
+                {failed
+                  ? 'You can still pick a day and we will call you to settle the time.'
+                  : 'Pick the day that suits you and we will confirm the time by phone.'}
               </p>
             </div>
           ) : (

@@ -22,6 +22,11 @@ interface BuildingDetailProps {
    * is not said twice and there is only ever one h1 on the page.
    */
   showHeader?: boolean
+  /**
+   * What happens when a suite is pressed, where the page wants to answer that
+   * itself. Left out, a suite opens its own page in a new tab, as it always has.
+   */
+  onUnitSelect?: (unit: Property) => void
 }
 
 export function BuildingDetailClient({
@@ -30,6 +35,7 @@ export function BuildingDetailClient({
   details = [],
   amenities = [],
   showHeader = true,
+  onUnitSelect,
 }: BuildingDetailProps) {
   const address = `${building.street_number || ''} ${building.street_name || ''}, ${building.city || ''}, ${building.province || ''} ${building.postal_code || ''}`.trim()
 
@@ -272,14 +278,29 @@ export function BuildingDetailClient({
                       : null
               const unitSubtitle = (unit.describes as string) || (unit.badge as string) || null
 
+              const cardClass =
+                'group flex flex-col sm:flex-row overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-200'
+
+              /*
+               * A card is a link to the suite's own page, unless the page we are
+               * on would rather keep the visitor: then it is a button, and what
+               * the page does with the choice is the page's business. A landing
+               * page reached from a printed code uses that to bring somebody
+               * back up to its booking form rather than send them away.
+               */
+              const Card = ({ children }: { children: React.ReactNode }) =>
+                onUnitSelect ? (
+                  <button type="button" onClick={() => onUnitSelect(unit)} className={`${cardClass} w-full text-left`}>
+                    {children}
+                  </button>
+                ) : (
+                  <Link href={`/properties/${unit.slug}/`} target="_blank" rel="noopener noreferrer" className={cardClass}>
+                    {children}
+                  </Link>
+                )
+
               return (
-                <Link
-                  key={unit.id}
-                  href={`/properties/${unit.slug}/`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex flex-col sm:flex-row overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-200"
-                >
+                <Card key={unit.id}>
                   {/* Left Side: Image */}
                   <div className="relative w-full sm:w-36 shrink-0 bg-slate-100 aspect-video sm:aspect-auto">
                     {imageUrl ? (
@@ -374,7 +395,7 @@ export function BuildingDetailClient({
                       </p>
                     )}
                   </div>
-                </Link>
+                </Card>
               )
             })}
           </div>

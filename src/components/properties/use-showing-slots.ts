@@ -12,12 +12,26 @@ export interface ShowingDate {
   month: string;
 }
 
+/**
+ * How many times the slots are asked for before giving up, and how long is left
+ * between tries.
+ *
+ * One dropped request used to be the end of it: the times never arrived, and
+ * every page that asks for them quietly fell back to "tell us when suits and we
+ * will ring you" — which looks to a visitor exactly like a building with no
+ * free hours at all, when in truth there were a hundred and seventy-five.
+ */
+const TRIES = 2;
+const WAIT_BETWEEN = 700;
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useShowingSlots(unitId: string, fetchCondition: boolean = true, initialDates?: ShowingDate[], initialSlots?: Record<string, any>) {
   const [dynamicDates, setDynamicDates] = useState<ShowingDate[]>(initialDates || []);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [allSlots, setAllSlots] = useState<Record<string, any> | null>(initialSlots || null);
   const [isLoading, setIsLoading] = useState<boolean>(!initialDates || !initialSlots);
+  /** The portal could not be reached at all — not the same as it having no free hours. */
+  const [failed, setFailed] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -33,13 +47,27 @@ export function useShowingSlots(unitId: string, fetchCondition: boolean = true, 
 
     let isMounted = true;
     setIsLoading(true);
+    setFailed(false);
+
+    const askOnce = async () => {
+      const res = await fetch(`https://portal.revun.com/api/v1/showing/slots/${unitId}`);
+      if (!res.ok) throw new Error(`Failed to fetch slots (${res.status})`);
+      return res.json();
+    };
 
     const fetchSlots = async () => {
       try {
-        const res = await fetch(`https://portal.revun.com/api/v1/showing/slots/${unitId}`);
-        if (!res.ok) throw new Error('Failed to fetch slots');
-        const json = await res.json();
-        
+        let json;
+        for (let attempt = 1; ; attempt++) {
+          try {
+            json = await askOnce();
+            break;
+          } catch (err) {
+            if (attempt >= TRIES || !isMounted) throw err;
+            await new Promise((resolve) => setTimeout(resolve, WAIT_BETWEEN));
+          }
+        }
+
         if (isMounted) {
           setAllSlots(json);
 
@@ -73,6 +101,7 @@ export function useShowingSlots(unitId: string, fetchCondition: boolean = true, 
         }
       } catch (err) {
         console.error('Failed to fetch slots:', err);
+        if (isMounted) setFailed(true);
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -108,5 +137,5 @@ export function useShowingSlots(unitId: string, fetchCondition: boolean = true, 
     setRefreshKey(prev => prev + 1);
   }, []);
 
-  return { dynamicDates, allSlots, isLoading, getSlotsForDate, refreshSlots };
+  return { dynamicDates, allSlots, isLoading, failed, getSlotsForDate, refreshSlots };
 }
