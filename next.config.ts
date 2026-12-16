@@ -6,7 +6,6 @@ const isProd = process.env.NODE_ENV === 'production'
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'X-XSS-Protection', value: '1; mode=block' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
@@ -53,6 +52,21 @@ const nextConfig: NextConfig = {
     {
       source: '/:path*',
       headers: securityHeaders,
+    },
+    {
+      /*
+       * Refusing to be framed is the one header the pages under /book-a-tour/
+       * must not carry: they exist to be put inside a building's own website,
+       * and a browser that is told not to frame them shows the building an
+       * empty box. So it is answered on every address but those.
+       *
+       * It is sent on its own rather than with the rest above because there is
+       * no way of taking a header back once a rule has set it: a page is kept
+       * out by not being matched in the first place. The pattern reads "any
+       * address that does not begin with book-a-tour".
+       */
+      source: '/((?!book-a-tour).*)',
+      headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }],
     },
   ],
   // Redirects: mistyped /ca/{us-state} paths first, then the scaffolded

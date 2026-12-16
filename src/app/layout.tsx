@@ -1,14 +1,17 @@
+/*
+ * The document every page on the domain is served inside: the <html> element,
+ * the fonts, the stylesheet and the site-wide metadata.
+ *
+ * The navigation, footer, trackers and chat bubble are *not* here. They are
+ * in SiteChrome, which the (site) group's layout puts around its pages, so
+ * that a page meant to be framed inside somebody else's website can be served
+ * without them. See src/components/layout/site-chrome.tsx.
+ */
+
 import type { Metadata } from 'next'
 import { Inter, Plus_Jakarta_Sans, DM_Serif_Display } from 'next/font/google'
-import { GoogleTagManager } from '@next/third-parties/google'
-import Script from 'next/script'
 import './globals.css'
 import { OG_IMAGE_URL } from '@/lib/brand-constants'
-import { Header } from '@/components/layout/header'
-import { Footer } from '@/components/layout/footer'
-import { MobileStickyCTA } from '@/components/layout/mobile-sticky-cta'
-import { ScrollDepthTracker } from '@/components/tracking/scroll-depth-tracker'
-import { LinkTracker } from '@/components/tracking/link-tracker'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -102,32 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-CA" suppressHydrationWarning>
       <body className={`${inter.variable} ${plusJakartaSans.variable} ${dmSerifDisplay.variable} font-sans`} suppressHydrationWarning>
-        {process.env.NEXT_PUBLIC_GTM_ID && (
-          <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
-        )}
-        <ScrollDepthTracker />
-        <LinkTracker />
-        <Header />
         {children}
-        <MobileStickyCTA />
-        <Footer />
-        {/* Zoho SalesIQ live chat widget — Canadian region (.ca).
-            Widget code (the `wc=` value) is provided by SalesIQ →
-            Settings → Brands → Installation, set in
-            NEXT_PUBLIC_SALESIQ_WIDGET_CODE. Both scripts injected just
-            before </body>, lazy-loaded so they never block first paint. */}
-        {process.env.NEXT_PUBLIC_SALESIQ_WIDGET_CODE && (
-          <>
-            <Script id="salesiq-init" strategy="lazyOnload">
-              {`window.$zoho=window.$zoho || {}; $zoho.salesiq=$zoho.salesiq||{ready:function(){}}`}
-            </Script>
-            <Script
-              id="zsiqscript"
-              strategy="lazyOnload"
-              src={`https://salesiq.zohopublic.ca/widget?wc=${process.env.NEXT_PUBLIC_SALESIQ_WIDGET_CODE}`}
-            />
-          </>
-        )}
       </body>
     </html>
   )

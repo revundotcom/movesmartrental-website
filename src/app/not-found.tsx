@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import { SiteChrome } from '@/components/layout/site-chrome'
 
 export const metadata: Metadata = {
   title: 'Page Not Found',
@@ -58,8 +59,14 @@ const navigationLinks = [
   },
 ]
 
+/*
+ * Answered for any address on the domain that matches nothing, which is above
+ * the route groups, so this page asks for the navigation and footer itself
+ * rather than inheriting them (see src/components/layout/site-chrome.tsx).
+ */
 export default function NotFound() {
   return (
+    <SiteChrome>
     <main className="flex min-h-[80vh] flex-col items-center justify-center px-4 py-16">
       <div className="mx-auto max-w-4xl text-center">
         {/* Large 404 with brand accent */}
@@ -129,5 +136,6 @@ export default function NotFound() {
         </div>
       </div>
     </main>
+    </SiteChrome>
   )
 }
