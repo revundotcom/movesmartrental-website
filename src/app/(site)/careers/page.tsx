@@ -12,19 +12,12 @@ import {
   Users,
 } from 'lucide-react'
 
-import { fetchRolesFromApi } from '@/data/careers'
-import JobFilterList from './job-filter-list'
-import JobFilterControls from './job-filter-controls'
-import { CareersFilterProvider } from './careers-filter-context'
+import { CareersJobs } from '@/careers-site/careers-page'
 
 const UNSPLASH = (id: string, w = 1600) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`
 
 const IMG = {
-  heroSkyline: {
-    src: UNSPLASH('1517935706615-2717063c2225', 2400),
-    alt: 'Toronto skyline at golden hour with CN Tower over Lake Ontario',
-  },
   cultureTeam: {
     src: UNSPLASH('1521737711867-e3b97375f902', 1400),
     alt: 'MoveSmart team collaborating on laptops around a wooden meeting table',
@@ -51,12 +44,8 @@ const IMG = {
    MoveSmart Rentals — Careers landing page
    Per client direction (June 2026):
      • Reframed copy to "North America" (CA + US).
-     • Sections: Hero, Our Culture, Benefits, Hybrid Work, Teams,
-       Community, Open positions (Province/State → City → Role).
-     • Role data lives in src/data/careers.ts.
-     • Clicking a role navigates to /careers/<slug>/ for the detail
-       page (GE Vernova-style layout). Modal application has moved
-       to the detail page so this listing can be a server component.
+     • Sections: the open jobs (src/careers-site), Our Culture, Benefits,
+       Hybrid Work, Teams, Community.
    ═══════════════════════════════════════════════════════════════════ */
 
 export const metadata: Metadata = {
@@ -165,69 +154,13 @@ const TEAMS = [
   },
 ]
 
-export default async function CareersPage() {
-  const allRoles = await fetchRolesFromApi()
-  const totalRoles = allRoles.length
+// Jobs come live from Hyrstack, so this page renders on request.
+export const dynamic = 'force-dynamic'
 
+export default function CareersPage() {
   return (
-    <CareersFilterProvider allRoles={allRoles}>
-      {/* ── Hero ────────────────────────────────────────────────── */}
-      <section className="relative isolate overflow-hidden bg-[var(--brand-navy)] py-24 text-white md:py-32">
-        {/* Full-bleed skyline image, kept behind the gradient overlay */}
-        <Image
-          src={IMG.heroSkyline.src}
-          alt={IMG.heroSkyline.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="absolute inset-0 -z-20 object-cover object-center"
-        />
-        {/* Dark gradient overlay to preserve copy legibility */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-r from-[var(--brand-navy)] via-[var(--brand-navy)]/85 to-[var(--brand-navy)]/55"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-[var(--brand-navy)] to-transparent"
-        />
-        <div className="relative mx-auto max-w-5xl px-6">
-          <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--brand-emerald)]">
-            Careers
-          </p>
-          <h1 className="text-balance text-4xl font-bold leading-tight text-white md:text-5xl">
-            Join the team building a better rental market across North America.
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-white/85">
-            MoveSmart Rentals connects landlords and tenants across Canada and
-            the United States. We are a team of operators who take property
-            management seriously and move fast.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="#positions"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-emerald)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 transition-colors hover:bg-[var(--brand-emerald-hover)]"
-            >
-              See open positions <ArrowRight className="h-4 w-4" />
-            </a>
-            {/* <a
-              href="mailto:careers@movesmartrentals.com"
-              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/70 hover:bg-white/10"
-            >
-              General application
-            </a> */}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Top Filter Bar ──────────────────────────────────────── */}
-      <section className="bg-slate-50 border-b border-slate-200 py-6">
-        <div className="mx-auto max-w-5xl px-6">
-          <JobFilterControls scrollToId="positions" />
-        </div>
-      </section>
-
-
+    <>
+      <CareersJobs intro="MoveSmart Rentals connects landlords and tenants across Canada and the United States. We are a team of operators who take property management seriously and move fast." />
 
       {/* ── Our Culture ─────────────────────────────────────────── */}
       <section className="bg-white py-16 md:py-20">
@@ -478,28 +411,6 @@ export default async function CareersPage() {
         </div>
       </section>
 
-      {/* ── Open positions — Province / State → City → Role ────── */}
-      <section id="positions" className="bg-slate-50 py-16 md:py-24">
-        <div className="mx-auto max-w-5xl px-6">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--brand-emerald)]">
-            Open positions
-          </p>
-          <h2 className="text-3xl font-bold leading-tight text-[var(--brand-navy)] md:text-4xl">
-            {totalRoles} {totalRoles === 1 ? 'role' : 'roles'} open right now.
-          </h2>
-          <p className="mt-3 max-w-2xl text-sm text-slate-600 mb-10">
-            Filtered by province or state, then city. Click a role to read the
-            full job description and apply.
-          </p>
-
-          <div className="mb-10">
-            <JobFilterControls />
-          </div>
-
-          <JobFilterList />
-        </div>
-      </section>
-
       {/* ── Closing CTA ─────────────────────────────────────────── */}
       <section className="bg-[var(--brand-navy)] py-16 text-white">
         <div className="mx-auto max-w-3xl px-6 text-center">
@@ -524,6 +435,6 @@ export default async function CareersPage() {
           </Link>
         </div>
       </section>
-    </CareersFilterProvider>
+    </>
   )
 }
