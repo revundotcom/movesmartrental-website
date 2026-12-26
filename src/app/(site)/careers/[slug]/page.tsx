@@ -78,7 +78,12 @@ function buildJobPostingSchema(role: Role) {
         '@type': 'PostalAddress',
         addressLocality: role.city,
         addressRegion: role.province,
-        addressCountry: role.country === 'United States' ? 'US' : 'CA',
+        addressCountry:
+          role.country === 'United States'
+            ? 'US'
+            : role.country === 'Canada'
+              ? 'CA'
+              : role.country,
       },
     },
     url: `${SITE_URL}/careers/${role.slug}/`,

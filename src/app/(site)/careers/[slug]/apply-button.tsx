@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import PhoneInput, { isValidPhoneNumber, type Country } from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
+import { CAREERS_API_URL } from '@/lib/careers-api'
 import { LocationSelector, type LocationValue } from '@/components/careers/location-selector'
 
 interface Props {
@@ -275,10 +276,8 @@ function ApplyModal({
       [location.city, location.state, location.country].filter(Boolean).join(', '),
     )
 
-    const baseUrl = process.env.NEXT_PUBLIC_PORTAL_BASE_URL || 'https://phpstack-1217932-6516253.cloudwaysapps.com'
-
     try {
-      const res = await fetch(`${baseUrl}/api/v1/job-postings/apply`, {
+      const res = await fetch(`${CAREERS_API_URL}/api/v1/job-postings/apply`, {
         method: 'POST',
         body: fd,
       })

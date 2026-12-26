@@ -1,3 +1,5 @@
+import { CAREERS_API_URL } from '@/lib/careers-api'
+
 /**
  * ═══════════════════════════════════════════════════════════════════
  *  MoveSmart Rentals — Careers / Open Roles
@@ -110,8 +112,7 @@ interface ApiJob {
 }
 
 export async function fetchRolesFromApi(): Promise<Role[]> {
-  const baseUrl = process.env.NEXT_PUBLIC_PORTAL_BASE_URL || 'https://phpstack-1217932-6516253.cloudwaysapps.com'
-  const url = `${baseUrl}/api/v1/job-postings?client_name=MoveSmart+Rentals`
+  const url = `${CAREERS_API_URL}/api/v1/job-postings?client_name=MoveSmart+Rentals`
   try {
     const res = await fetch(url, { cache: 'no-store' })
     if (!res.ok) {
