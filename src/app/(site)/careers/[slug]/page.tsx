@@ -83,7 +83,7 @@ function buildJobPostingSchema(role: Role) {
             ? 'US'
             : role.country === 'Canada'
               ? 'CA'
-              : role.country,
+              : role.country || undefined,
       },
     },
     url: `${SITE_URL}/careers/${role.slug}/`,
