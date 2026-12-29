@@ -5,7 +5,6 @@ import {
 } from '@/lib/static-fallbacks'
 import { GUIDES } from '@/data/guides'
 import { TEAM } from '@/data/team'
-import { fetchRolesFromApi } from '@/data/careers'
 import { SILO_SERVICE_SLUGS } from '@/data/silo-services'
 import { SILO_INDUSTRY_SLUGS } from '@/data/silo-industries'
 import { SILO_LOCATION_SLUGS } from '@/data/silo-locations'
@@ -113,7 +112,6 @@ function isCaCity(provinceSlug: string): boolean {
 
 async function buildStaticSegment(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
-  const roles = await fetchRolesFromApi()
 
   return [
     { url: `${siteUrl}/`, lastModified: now, changeFrequency: 'weekly' as const, priority: 1.0 },
@@ -139,12 +137,7 @@ async function buildStaticSegment(): Promise<MetadataRoute.Sitemap> {
       priority: 0.45,
     })),
     { url: `${siteUrl}/careers/`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.6 },
-    ...roles.map((r) => ({
-      url: `${siteUrl}/careers/${r.slug}/`,
-      lastModified: now,
-      changeFrequency: 'weekly' as const,
-      priority: 0.55,
-    })),
+    // The jobs are in sitemap-core.xml: this map is only made when the site is deployed.
     { url: `${siteUrl}/contact/`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.5 },
     { url: `${siteUrl}/faq/`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.6 },
     { url: `${siteUrl}/reviews/`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.6 },

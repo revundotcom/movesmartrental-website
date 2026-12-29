@@ -9,6 +9,7 @@
 
 import type { NextRequest } from 'next/server'
 
+import { careersPaths } from '@/careers-site/routes'
 import { SILO_INDUSTRY_SLUGS } from '@/data/silo-industries'
 import { SILO_LOCATION_SLUGS } from '@/data/silo-locations'
 import { SILO_RESOURCE_SLUGS } from '@/data/silo-resources'
@@ -126,13 +127,24 @@ function buildUrlsetXml(entries: UrlEntry[]): string {
 
 export async function GET(_request: NextRequest): Promise<Response> {
   void _request
-  const body = buildUrlsetXml(CORE_URLS)
+  const jobPages = await careersPaths()
+  const body = buildUrlsetXml([
+    ...CORE_URLS,
+    { path: '/careers/', changefreq: 'daily', priority: 0.6 },
+    ...(jobPages ?? []).map<UrlEntry>((path) => ({
+      path,
+      changefreq: 'daily',
+      priority: 0.55,
+    })),
+  ])
   return new Response(body, {
     status: 200,
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control':
-        'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+      // Not kept when the jobs could not be read.
+      'Cache-Control': jobPages
+        ? 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400'
+        : 'no-store',
     },
   })
 }

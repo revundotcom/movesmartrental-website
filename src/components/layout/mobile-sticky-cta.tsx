@@ -44,8 +44,9 @@ export function MobileStickyCTA() {
   //   • /meet-the-team/         → "Join the Team" — link to /careers/.
   //   • /about/team/<slug>/     → "Join the Team" — link to /careers/.
   const normalized = (pathname ?? '').replace(/\/$/, '')
-  const isCareersLanding = normalized === '/careers'
-  const isCareersDetail = normalized.startsWith('/careers/') && !isCareersLanding
+  const isCareersLanding =
+    normalized === '/careers' || normalized.startsWith('/careers/in/')
+  const isCareersDetail = normalized.startsWith('/careers/') && !normalized.startsWith('/careers/in/')
   const isMeetTheTeam = normalized === '/meet-the-team'
   const isTeamProfile = normalized.startsWith('/about/team/')
   const isJoinTheTeamContext = isMeetTheTeam || isTeamProfile
