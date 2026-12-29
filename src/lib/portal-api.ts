@@ -21,33 +21,36 @@ export const PORTAL_BASE_URL =
   process.env.NEXT_PUBLIC_PORTAL_BASE_URL || 'https://portal.revun.com'
 
 /**
- * Portal hosted auth URLs. Used by header/footer/mobile-nav CTAs.
- * Per the API doc:
- *   - "Create Account" → /register
- *   - "Login"          → /login
+ * Where people sign in and sign up. Owners, tenants, staff and institutions
+ * all have their portal on the CRM's address now: the owner portal at /owner,
+ * the tenant portal at /tenant. portal.revun.com stays the API's host (above)
+ * and the public offer form's (portalReserveOfferUrl).
  */
-export const PORTAL_REGISTER_URL = `${PORTAL_BASE_URL}/register`
-export const PORTAL_LOGIN_URL = `${PORTAL_BASE_URL}/login`
+const CRM_BASE_URL =
+  process.env.NEXT_PUBLIC_CRM_BASE_URL || 'https://crm.movesmartrentals.com'
+
+export const OWNER_LOGIN_URL = `${CRM_BASE_URL}/owner/login`
+export const TENANT_LOGIN_URL = `${CRM_BASE_URL}/tenant/login`
+
+/** "Don't have an account? Create one" on the login page: a tenant's sign-up. */
+export const TENANT_SIGNUP_URL = `${CRM_BASE_URL}/tenant/register`
 
 /**
- * "List my property" destination. Owners go straight to portal signup
- * (defaulted to the Owner role via `?type=owner`) so they can register /
- * log in and list the property themselves — no inquiry form in between.
+ * "List my property" destination. Owners go straight to the owner portal's
+ * sign-up so they can register and list the property themselves — no inquiry
+ * form in between.
  */
-export const PORTAL_OWNER_SIGNUP_URL = `${PORTAL_REGISTER_URL}?type=owner`
+export const PORTAL_OWNER_SIGNUP_URL = `${CRM_BASE_URL}/owner/register`
 
 /**
  * Account types offered on this site's own /login/ page, and where each one
- * signs in. Landlords and tenants share the portal login, told apart by
- * `?type=`; staff and institutions have their own logins on the CRM.
+ * signs in: each has its own login on the CRM's address.
  */
 export type PortalLoginRole = 'landlord' | 'staff' | 'tenant' | 'institution'
 
-const CRM_BASE_URL = 'https://crm.movesmartrentals.com'
-
 const LOGIN_URLS: Record<PortalLoginRole, string> = {
-  landlord: `${PORTAL_LOGIN_URL}`,
-  tenant: `${PORTAL_LOGIN_URL}`,
+  landlord: OWNER_LOGIN_URL,
+  tenant: TENANT_LOGIN_URL,
   staff: `${CRM_BASE_URL}/staff/login`,
   institution: `${CRM_BASE_URL}/institution/login`,
 }

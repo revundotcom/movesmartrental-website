@@ -12,7 +12,7 @@ import {
 
 import {
   PORTAL_OWNER_SIGNUP_URL,
-  PORTAL_REGISTER_URL,
+  TENANT_SIGNUP_URL,
   portalLoginUrl,
   type PortalLoginRole,
 } from '@/lib/portal-api'
@@ -132,7 +132,7 @@ export default function LoginPage() {
             {' · '}
             Don&apos;t have an account?{' '}
             <a
-              href={PORTAL_REGISTER_URL}
+              href={TENANT_SIGNUP_URL}
               className="font-semibold text-emerald-700 underline-offset-4 hover:underline"
             >
               Create one
