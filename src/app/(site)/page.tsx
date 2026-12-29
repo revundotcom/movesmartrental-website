@@ -26,7 +26,7 @@ import { buildWebSiteSchema } from '@/lib/schema-builders/website'
 import { buildLocalBusinessSchema } from '@/lib/schema-builders/local-business'
 import { generatePageMetadata } from '@/lib/metadata'
 import { OG_IMAGE_URL } from '@/lib/brand-constants'
-import { PORTAL_LOGIN_URL, PORTAL_OWNER_SIGNUP_URL } from '@/lib/portal-api'
+import { OWNER_LOGIN_URL, PORTAL_OWNER_SIGNUP_URL } from '@/lib/portal-api'
 import { BrowserFrame } from '@/components/ui/browser-frame'
 import { OwnerDashboardMockup } from '@/components/portal-mockups/owner-dashboard-mockup'
 
@@ -298,7 +298,7 @@ export default async function HomePage() {
                   nativeButton={false}
                   render={
                     <a
-                      href={PORTAL_LOGIN_URL}
+                      href={OWNER_LOGIN_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                     />
